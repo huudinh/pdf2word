@@ -1,0 +1,6 @@
+{
+  "name": "VietDocx — Chuyển đổi PDF sang Word",
+  "description": "Ứng dụng web chuyển đổi tệp PDF sang Word (.docx) nhanh chóng, giữ nguyên định dạng, font chữ và tiếng Việt chuẩn Unicode, hỗ trợ tải xuống nhiều tệp an toàn qua ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
