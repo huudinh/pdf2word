@@ -1,0 +1,52 @@
+# .htaccess đặt tại thư mục app: public_html/app/tools/pdf2word/
+# App xử lý hoàn toàn trên trình duyệt, không cần rewrite rule API.
+#
+# File này lo 2 việc cho PWA:
+#   1) Khai đúng kiểu MIME cho manifest
+#   2) CHẶN cache file sw.js — nếu không, service worker bị kẹt ở bản cũ
+
+# --- MIME cho PWA ---
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  # Worker của pdf.js là ES module: bắt buộc MIME JavaScript
+  AddType text/javascript .js .mjs
+  AddType image/png .png
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # File build của Vite có mã băm trong tên -> cache dài ngày thoải mái
+  <FilesMatch "\.(css|woff2|ttf|svg|jpg|jpeg|webp)$">
+    ExpiresDefault "access plus 1 year"
+  </FilesMatch>
+  <FilesMatch "^index-.*\.js$">
+    ExpiresDefault "access plus 1 year"
+  </FilesMatch>
+
+  # Icon PWA đổi rất hiếm nhưng tên cố định -> cache vừa phải
+  <FilesMatch "\.png$">
+    ExpiresDefault "access plus 1 week"
+  </FilesMatch>
+
+  # ⚠️ sw.js và index.html TUYỆT ĐỐI không cache.
+  # Tên hai file này cố định — cache lại là người dùng kẹt vĩnh viễn ở bản cũ,
+  # vì chính sw.js mới là thứ đi nạp bản mới về.
+  <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+    ExpiresDefault "access plus 0 seconds"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  # Service worker được phép điều khiển toàn bộ thư mục app
+  <FilesMatch "^sw\.js$">
+    Header set Service-Worker-Allowed "/app/tools/pdf2word/"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/manifest+json image/svg+xml
+</IfModule>

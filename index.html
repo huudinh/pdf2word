@@ -2,12 +2,31 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VietDocx — Chuyển đổi PDF sang Word (.docx)</title>
+    <!-- viewport-fit=cover: cho phép tràn ra vùng tai thỏ khi chạy dạng app đã cài -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>VietDocx — Chuyển đổi PDF sang Word (.docx) | HCI Group</title>
     <meta name="description" content="Ứng dụng web chuyển đổi tệp PDF sang Word (.docx) nhanh chóng, giữ nguyên định dạng, font chữ và tiếng Việt chuẩn Unicode, hỗ trợ tải xuống nhiều tệp an toàn qua ZIP." />
+
+    <!-- PWA: cho phép cài ra màn hình chính và mở được khi mất mạng -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Biểu tượng (dùng file local để vẫn hiện khi mất mạng) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+    <!-- iOS: Safari không đọc manifest, phải khai riêng bằng thẻ meta -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VietDocx" />
+
     <meta property="og:title" content="VietDocx — Chuyển đổi PDF sang Word (.docx)" />
     <meta property="og:description" content="Chuyển đổi PDF sang Word (.docx) trực tiếp trên trình duyệt, giữ nguyên định dạng, bảng biểu, font chữ tiếng Việt và tải hàng loạt an toàn." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/icons/icon-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

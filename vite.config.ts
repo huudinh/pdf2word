@@ -4,8 +4,15 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+// Thư mục con nơi app được deploy trên cPanel.
+// ĐẶT Ở ĐÂY thay vì truyền --base ngoài dòng lệnh để tránh Git Bash trên Windows
+// tự chuyển đổi đường dẫn POSIX.
+const DEPLOY_BASE = '/app/tools/pdf2word/';
+
+export default defineConfig(({command}) => {
   return {
+    // Chỉ áp cho bản build; dev server vẫn chạy ở gốc "/"
+    base: command === 'build' ? DEPLOY_BASE : '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -28,6 +35,21 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          // Đổi đuôi .mjs -> .js cho worker của pdf.js: Apache/cPanel thường
+          // không có MIME cho .mjs, trình duyệt sẽ từ chối chạy module worker
+          // ("Setting up fake worker failed").
+          assetFileNames: (assetInfo) => {
+            const name = assetInfo.names?.[0] ?? assetInfo.name ?? '';
+            return name.endsWith('.mjs')
+              ? 'assets/[name]-[hash].js'
+              : 'assets/[name]-[hash][extname]';
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

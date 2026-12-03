@@ -14,12 +14,13 @@ async function loadFontBytes(url: string): Promise<ArrayBuffer> {
  * headings, colors, bullet points, and columnar tables for 1-click testing.
  */
 export async function createVietnameseSamplePdfs(): Promise<File[]> {
+  const base = import.meta.env.BASE_URL;
   const [serifRegularBytes, serifBoldBytes, sansRegularBytes, sansBoldBytes] =
     await Promise.all([
-      loadFontBytes('/fonts/DejaVuSerif.ttf'),
-      loadFontBytes('/fonts/DejaVuSerif-Bold.ttf'),
-      loadFontBytes('/fonts/DejaVuSans.ttf'),
-      loadFontBytes('/fonts/DejaVuSans-Bold.ttf'),
+      loadFontBytes(`${base}fonts/DejaVuSerif.ttf`),
+      loadFontBytes(`${base}fonts/DejaVuSerif-Bold.ttf`),
+      loadFontBytes(`${base}fonts/DejaVuSans.ttf`),
+      loadFontBytes(`${base}fonts/DejaVuSans-Bold.ttf`),
     ]);
 
   // --- Sample 1: Báo cáo Tài chính & Vận hành (2 trang, Serif + Bảng biểu) ---

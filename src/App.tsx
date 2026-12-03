@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  FileUp,
   Info,
   X,
 } from 'lucide-react';
@@ -27,6 +26,8 @@ import { UploadDropzone } from './components/UploadDropzone';
 import { FileQueueTable } from './components/FileQueueTable';
 import { DocumentPreviewModal } from './components/DocumentPreviewModal';
 import { GuideSection } from './components/GuideSection';
+import { Header } from './components/Header';
+import { InstallPrompt } from './components/InstallPrompt';
 
 interface BannerNotice {
   type: 'info' | 'success' | 'error';
@@ -35,7 +36,12 @@ interface BannerNotice {
 
 const MAX_FILE_SIZE_BYTES = 80 * 1024 * 1024; // 80 MB safety limit per file
 
-export default function App() {
+interface AppProps {
+  /** Service worker đã tải xong bản mới và đang chờ áp dụng */
+  updateReady?: boolean;
+}
+
+export default function App({ updateReady = false }: AppProps) {
   const headerFileInputRef = useRef<HTMLInputElement | null>(null);
   const [options, setOptions] = useState<ConversionOptions>(
     DEFAULT_CONVERSION_OPTIONS
@@ -405,63 +411,12 @@ export default function App() {
         aria-label="Chọn tệp PDF từ thanh điều hướng"
       />
 
-      {/* Top Navigation Bar — Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element brand wordmark */}
-          <a
-            href="#chuyen-doi"
-            className="font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-          >
-            VietDocx
-          </a>
-
-          {/* Zone 2: 4 clean single-line navigation links */}
-          <nav
-            aria-label="Điều hướng chính"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
-          >
-            <a
-              href="#chuyen-doi"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Chuyển đổi
-            </a>
-            <a
-              href="#xem-truoc"
-              onClick={handleOpenPreviewFromNav}
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Xem trước
-            </a>
-            <a
-              href="#tuy-chon"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Tùy chọn
-            </a>
-            <a
-              href="#huong-dan"
-              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Hướng dẫn
-            </a>
-          </nav>
-
-          {/* Zone 3: Single primary CTA button */}
-          <div className="shrink-0">
-            <button
-              type="button"
-              disabled={isConverting}
-              onClick={() => headerFileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50"
-            >
-              <FileUp className="w-3.5 h-3.5 shrink-0" />
-              Chọn tệp PDF
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Top Navigation Bar */}
+      <Header
+        isConverting={isConverting}
+        onPickFiles={() => headerFileInputRef.current?.click()}
+        onOpenPreview={handleOpenPreviewFromNav}
+      />
 
       {/* Main Workspace Canvas */}
       <main
@@ -586,7 +541,7 @@ export default function App() {
       {/* Clean Minimal Footer */}
       <footer className="mt-12 border-t border-slate-200 bg-white">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>VietDocx — Công cụ chuyển đổi PDF sang Word tiếng Việt</span>
+          <span>© 2026 VietDocx — HCI Group. Công cụ chuyển đổi PDF sang Word tiếng Việt.</span>
           <span>
             Toàn bộ tài liệu được xử lý cục bộ trên trình duyệt của bạn.
           </span>
@@ -599,6 +554,9 @@ export default function App() {
         onClose={() => setPreviewItemId(null)}
         onDownload={handleDownloadSingle}
       />
+
+      {/* Lời mời cài app ra màn hình chính + thông báo có bản mới (PWA) */}
+      <InstallPrompt updateReady={updateReady} />
     </div>
   );
 }
